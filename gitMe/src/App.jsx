@@ -1,39 +1,29 @@
-import { useState } from "react";
-import LoginPage  from "./pages/Login";
-import SignupPage from "./pages/Signup";
-import Sidebar    from "./components/layout/Sidebar";
-import { layoutStyles } from "./styles/theme";
-import { pageMap }      from "./routes/AppRoutes";
+import { Routes, Route } from 'react-router-dom';
+import AuthLayout from './layout/authLayout';
+import AppLayout from './layout/appLayOut';
+import SignupPage from './pages/Signup';
+import axios from 'axios'
 
-export default function App() {
-  // "signup" | "login" | "app"
-  const [screen, setScreen] = useState("signup");
-  const [page,   setPage]   = useState("feed");
+function App() {
 
-  if (screen === "signup") {
-    return (
-      <SignupPage
-        onSignup={() => { setPage("feed"); setScreen("app"); }}
-        onGoToLogin={() => setScreen("login")}
-      />
-    );
-  }
-
-  if (screen === "login") {
-    return (
-      <LoginPage
-        onLogin={() => { setPage("feed"); setScreen("app"); }}
-        onGoToSignup={() => setScreen("signup")}
-      />
-    );
-  }
-
+  
   return (
-    <div style={layoutStyles.app}>
-      <Sidebar page={page} setPage={setPage} onLogout={() => setScreen("login")} />
-      <div style={layoutStyles.main}>
-        {pageMap[page]}
-      </div>
-    </div>
+    <>
+      <Routes>
+
+        {/* Authentication main */}
+        <Route element={<AuthLayout />}>
+          <Route path='/' element={<SignupPage />} />
+        </Route>
+
+        {/* The user experience main */}
+        <Route element={<AppLayout />}>
+          {/* Add your protected routes here */}
+        </Route>
+
+      </Routes>
+    </>
   );
 }
+
+export default App;
