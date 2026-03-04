@@ -1,36 +1,62 @@
 import { useState } from "react";
 import { COLORS } from "../styles/theme";
+import axios from "axios";
 
 const SignupPage = ({ onSignup, onGoToLogin }) => {
   const [form, setForm] = useState({
-    fullName: "", email: "", password: "", confirmPassword: "",
+    firstname: "", secondname: "", email: "", password: "", confirmPassword: "",
   });
-  const [showPass, setShowPass]   = useState(false);
-  const [loading, setLoading]     = useState(false);
-  const [errors, setErrors]       = useState({});
-  const [agreed, setAgreed]       = useState(false);
+  const [showPass, setShowPass] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [errors, setErrors] = useState({});
+  const [agreed, setAgreed] = useState(false);
 
   const validate = () => {
     const e = {};
-    if (!form.fullName.trim())          e.fullName = "Full name is required.";
-    if (!form.email.includes("@"))      e.email    = "Enter a valid email.";
-    if (form.password.length < 6)       e.password = "Password must be at least 6 characters.";
+    if (!form.fullName.trim()) e.fullName = "Full name is required.";
+    if (!form.email.includes("@")) e.email = "Enter a valid email.";
+    if (form.password.length < 6) e.password = "Password must be at least 6 characters.";
     if (form.password !== form.confirmPassword) e.confirmPassword = "Passwords do not match.";
-    if (!agreed)                        e.agreed   = "You must accept the terms.";
+    if (!agreed) e.agreed = "You must accept the terms.";
     return e;
   };
 
-  const handleSubmit = () => {
-    const e = validate();
-    if (Object.keys(e).length) { setErrors(e); return; }
-    setErrors({});
-    setLoading(true);
-    // Simulate API call — replace with real auth
-    setTimeout(() => {
-      setLoading(false);
-      onSignup();
-    }, 1400);
-  };
+  const handleSubmit = async () => {
+  const e = validate();
+  if (Object.keys(e).length) { setErrors(e); return; }
+  setErrors({});
+  setLoading(true);
+
+  try {
+    const response = await axios.post("/api/user/signup", {
+      firstname:        form.fullName,
+      email:           form.email,
+      password:        form.password,
+    });
+
+    setLoading(false);
+    onGoToLogin(); // ← routes to Login page after successful signup
+
+  } catch (error) {
+    setLoading(false);
+    const message =
+      error.response?.data?.message ||
+      error.response?.data?.error   ||
+      "Signup failed. Please try again.";
+    setErrors({ general: message });
+  }
+};
+
+  {
+    errors.general && (
+      <div style={{
+        background: `${COLORS.danger}18`,
+        border: `1px solid ${COLORS.danger}44`,
+        borderRadius: 10, padding: "10px 14px", marginBottom: 18,
+        color: COLORS.danger, fontSize: 13,
+      }}>{errors.general}</div>
+    )
+  }
 
   const field = (key, label, type = "text", placeholder = "") => (
     <div style={{ marginBottom: 16 }}>
@@ -118,9 +144,9 @@ const SignupPage = ({ onSignup, onGoToLogin }) => {
           padding: 28,
         }}>
 
-          {field("fullName",        "Full Name",        "text",     "John Appiah"        )}
-          {field("email",           "Email Address",    "email",    "you@example.com"    )}
-          {field("password",        "Password",         "password", "Min. 6 characters"  )}
+          {field("fullName", "Full Name", "text", "John Appiah")}
+          {field("email", "Email Address", "email", "you@example.com")}
+          {field("password", "Password", "password", "Min. 6 characters")}
           {field("confirmPassword", "Confirm Password", "password", "Repeat your password")}
 
           {/* Terms */}
